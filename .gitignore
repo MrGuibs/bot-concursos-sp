@@ -1,0 +1,5 @@
+.venv/
+sp_vistos_backup.json
+teste_telegram.py
+__pycache__/
+*.pyc
