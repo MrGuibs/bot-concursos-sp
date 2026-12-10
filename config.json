@@ -1,0 +1,92 @@
+{
+  "fontes": [
+    {
+      "chave": "sp",
+      "nome": "Notícias de SP",
+      "emoji": "🇸🇵",
+      "ativa": true,
+      "tipo": "bloco_estado",
+      "estado": "SP",
+      "url": "https://www.pciconcursos.com.br/concursos/sudeste/",
+      "filtro_href": "/noticias/",
+      "motivo": "Notícia classificada em SÃO PAULO",
+      "arquivo_historico": "sp_vistos.json"
+    },
+    {
+      "chave": "interesse",
+      "nome": "Concursos/áreas de interesse",
+      "emoji": "🎯",
+      "ativa": true,
+      "tipo": "termos",
+      "url": "https://www.pciconcursos.com.br/noticias/",
+      "filtro_href": "/noticias/",
+      "motivo": "Concurso/área de interesse",
+      "arquivo_historico": "palavras_vistas.json"
+    },
+    {
+      "chave": "previstos",
+      "nome": "Concursos previstos",
+      "emoji": "🔮",
+      "ativa": false,
+      "observacao": "O PCI removeu a seção /previstos/ (404 desde nov/2026). Reative se ela voltar.",
+      "tipo": "termos",
+      "url": "https://www.pciconcursos.com.br/previstos/",
+      "filtro_href": "/previstos/",
+      "motivo": "Concurso previsto de interesse",
+      "arquivo_historico": "previstos_vistos.json"
+    }
+  ],
+
+  "termos_interesse": {
+    "Receita Federal / área fiscal": [
+      "Receita Federal",
+      "Auditor Fiscal",
+      "Auditoria Fiscal",
+      "Auditor Estadual de Finanças Públicas",
+      "Analista Tributário",
+      "Fiscal de Tributos",
+      "Fiscal Tributário"
+    ],
+    "SEFAZ": [
+      "SEFAZ-SP",
+      "Secretaria da Fazenda e Planejamento de São Paulo",
+      "Secretaria da Fazenda de São Paulo",
+      "SEFAZ"
+    ],
+    "Controle": [
+      "Controle Interno",
+      "Controladoria",
+      "TCE-SP",
+      "CGE-SP",
+      "Controladoria-Geral da União",
+      "CGU",
+      "Tribunal de Contas da União",
+      "TCU"
+    ],
+    "Órgãos de São Paulo": [
+      "Prefeitura de São Paulo",
+      "TJ-SP",
+      "MP-SP",
+      "DPE-SP",
+      "TRF-3",
+      "TRT-2",
+      "TRE-SP"
+    ],
+    "Órgãos federais": [
+      "Polícia Federal",
+      "Polícia Rodoviária Federal",
+      "Banco Central",
+      "CVM",
+      "Tesouro Nacional"
+    ]
+  },
+
+  "destaque": {
+    "rotulo": "SEFAZ-SP",
+    "termos": [
+      "SEFAZ-SP",
+      "Secretaria da Fazenda e Planejamento de São Paulo",
+      "Secretaria da Fazenda de São Paulo"
+    ]
+  }
+}
