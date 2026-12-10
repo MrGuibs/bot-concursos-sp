@@ -1,5 +1,11 @@
 .venv/
-sp_vistos_backup.json
-teste_telegram.py
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Históricos locais (no GitHub Actions ficam no branch "data")
+historico/
+
+# Arquivos pessoais de teste
+sp_vistos_backup.json
+teste_telegram.py

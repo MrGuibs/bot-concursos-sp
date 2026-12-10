@@ -1,7 +1,14 @@
+"""Verifica se uma página do PCI está acessível.
+
+Uso: python scripts/testar_pci.py [URL]
+"""
+
+import sys
+
 import requests
 from bs4 import BeautifulSoup
 
-URL = "https://www.pciconcursos.com.br/concursos/sudeste/"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://www.pciconcursos.com.br/concursos/sudeste/"
 
 resposta = requests.get(
     URL,
