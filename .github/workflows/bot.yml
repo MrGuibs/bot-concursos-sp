@@ -8,9 +8,19 @@ on:
 permissions:
   contents: write
 
+# Nunca roda duas execuções ao mesmo tempo (evita conflito no push dos históricos).
+concurrency:
+  group: bot-concursos-sp
+  cancel-in-progress: false
+
 jobs:
   executar-bot:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      HISTORICO_DIR: historico
+      BRANCH_HISTORICO: data
 
     steps:
       - name: Baixar código
@@ -20,31 +30,60 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
 
       - name: Instalar dependências
-        run: |
-          python -m pip install --upgrade pip
-          pip install requests beautifulsoup4
+        run: pip install -r requirements.txt
 
-      - name: Executar bot
-        env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      - name: Testes
         run: |
-          python ultimas_atualizacoes.py
+          pip install pytest
+          python -m pytest -q
 
-      - name: Salvar históricos atualizados
+      - name: Baixar históricos (branch data)
+        id: historico
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add sp_vistos.json
-          git add palavras_vistas.json
-          git add previstos_vistos.json
-          git add enviados_vistos.json
+          if git ls-remote --exit-code --heads origin "$BRANCH_HISTORICO" > /dev/null; then
+            git fetch --depth=1 origin "$BRANCH_HISTORICO"
+            git worktree add --detach "$HISTORICO_DIR" FETCH_HEAD
+          else
+            echo "Branch '$BRANCH_HISTORICO' ainda não existe: criando."
+            echo "Os históricos antigos da raiz do repositório serão migrados pelo bot."
+            git worktree add --detach "$HISTORICO_DIR"
+            git -C "$HISTORICO_DIR" checkout --orphan "$BRANCH_HISTORICO"
+            git -C "$HISTORICO_DIR" rm -rfq .
+          fi
 
+      - name: Executar bot
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python ultimas_atualizacoes.py
+
+      - name: Salvar históricos (branch data)
+        # Roda mesmo se o bot falhar: o que já foi enviado precisa ficar registrado.
+        if: always() && steps.historico.outcome == 'success'
+        working-directory: ${{ env.HISTORICO_DIR }}
+        run: |
+          git add -A
           if git diff --cached --quiet; then
             echo "Nenhuma alteração nos históricos."
-          else
-            git commit -m "Atualiza históricos de notícias"
-            git push
+            exit 0
           fi
+
+          git commit -q -m "Atualiza históricos ($(TZ=America/Sao_Paulo date '+%d/%m/%Y %H:%M'))"
+
+          for tentativa in 1 2 3; do
+            if git push -q origin "HEAD:$BRANCH_HISTORICO"; then
+              echo "Históricos salvos no branch '$BRANCH_HISTORICO'."
+              exit 0
+            fi
+            echo "Push recusado (tentativa $tentativa). Sincronizando e tentando de novo..."
+            git pull -q --rebase origin "$BRANCH_HISTORICO" || true
+          done
+
+          echo "Não foi possível salvar os históricos."
+          exit 1
